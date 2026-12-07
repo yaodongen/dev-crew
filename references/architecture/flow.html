@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>架构图 · 流程</title>
+<style>
+  :root {
+    --bg: #f6f8fa;
+    --card: #ffffff;
+    --border: #d8dee4;
+    --text: #1f2328;
+    --muted: #57606a;
+    --faint: #8b949e;
+    --line: #6e7781;
+    --added-bg: #e6f4ea;
+    --added-border: #34a853;
+    --added-text: #1e7e34;
+    --changed-bg: #fff4e5;
+    --changed-border: #f29900;
+    --changed-text: #a85b00;
+    --unchanged-bg: #f1f3f4;
+    --unchanged-border: #bdc1c6;
+    --unchanged-text: #5f6368;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1400px; margin: 0 auto; padding: 34px 28px 52px; }
+  .head { margin-bottom: 14px; }
+  h1 { margin: 0 0 7px; font-size: 23px; line-height: 1.3; letter-spacing: .2px; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 14px 0 18px; color: var(--muted); font-size: 12px; }
+  .legend .pill { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .dot { width: 10px; height: 10px; border-radius: 3px; border: 1px solid; }
+  .legend .dot.added { background: var(--added-bg); border-color: var(--added-border); }
+  .legend .dot.changed { background: var(--changed-bg); border-color: var(--changed-border); }
+  .legend .dot.unchanged { background: var(--unchanged-bg); border-color: var(--unchanged-border); }
+  .warn { margin: 0 0 16px; padding: 10px 13px; border: 1px solid #f0c36d; border-radius: 8px; background: #fff8e6; color: #7a4d00; font-size: 12px; line-height: 1.6; }
+  .scroll { overflow-x: auto; padding-bottom: 6px; }
+  .canvas {
+    position: relative;
+    min-width: 760px;
+    padding: 22px 24px 28px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(140, 149, 159, .10);
+  }
+  .col-heads { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(190px, 1fr)); column-gap: 88px; row-gap: 0; margin: 0 0 14px; }
+  .col-head { text-align: center; font-size: 11px; letter-spacing: .08em; color: var(--faint); font-weight: 600; text-transform: uppercase; }
+  .col-head span { display: inline-block; padding: 3px 10px; border-radius: 99px; background: #f6f8fa; border: 1px solid #eaeef2; }
+  .grid { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(190px, 1fr)); grid-auto-rows: minmax(92px, auto); gap: 56px 88px; position: relative; z-index: 2; }
+  .node { position: relative; z-index: 2; display: flex; }
+  .card {
+    width: 100%;
+    min-height: 88px;
+    padding: 13px 14px 12px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(140, 149, 159, .08);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .card.added { border-left-color: var(--added-border); background: linear-gradient(180deg, #f7fdf9 0%, #fff 60%); }
+  .card.changed { border-left-color: var(--changed-border); background: linear-gradient(180deg, #fffaf0 0%, #fff 60%); }
+  .card.unchanged { border-left-color: var(--unchanged-border); }
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .node-title { font-size: 14px; font-weight: 650; line-height: 1.35; }
+  .node-desc { font-size: 12px; line-height: 1.55; color: var(--muted); }
+  .tag { flex: none; font-size: 10px; line-height: 1; padding: 4px 7px; border-radius: 99px; border: 1px solid; white-space: nowrap; }
+  .tag.added { color: var(--added-text); background: var(--added-bg); border-color: #b7e1c1; }
+  .tag.changed { color: var(--changed-text); background: var(--changed-bg); border-color: #f6d49b; }
+  .tag.unchanged { color: var(--unchanged-text); background: var(--unchanged-bg); border-color: #e3e5e7; }
+  .edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+  .edges text { font-family: inherit; }
+  .foot { margin-top: 16px; color: var(--faint); font-size: 11px; }
+  @media (max-width: 720px) { .page { padding: 22px 16px 40px; } .canvas { padding: 18px; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <h1 id="title"></h1>
+    <p class="subtitle" id="subtitle"></p>
+  </header>
+  <div class="legend" aria-label="图例">
+    <span class="pill"><span class="dot added"></span>新增</span>
+    <span class="pill"><span class="dot changed"></span>修改</span>
+    <span class="pill"><span class="dot unchanged"></span>不变</span>
+  </div>
+  <div id="warn" class="warn" hidden></div>
+  <div class="scroll">
+    <div class="canvas" id="canvas">
+      <div class="col-heads" id="colHeads"></div>
+      <div class="grid" id="grid"></div>
+      <svg class="edges" id="edges" aria-hidden="true"></svg>
+    </div>
+  </div>
+  <p class="foot">这张图描述的是方案，不是现有代码。箭头表示调用或数据流向。</p>
+</main>
+<script>
+// ===== 数据：换成 design.md“架构图”一节对应的内容 =====
+const DIAGRAM = {
+  title: "订单导出：改动涉及的模块",
+  subtitle: "箭头表示调用或数据流向；标签说明传递的内容。",
+  columns: ["入口", "服务", "存储"],
+  nodes: [
+    { id: "page",  col: 0, row: 0, title: "订单页",   status: "unchanged", desc: "用户点击导出" },
+    { id: "api",   col: 1, row: 0, title: "导出接口", status: "added",     desc: "接收导出请求，生成 CSV" },
+    { id: "svc",   col: 1, row: 1, title: "订单服务", status: "changed",   desc: "按筛选条件查询订单" },
+    { id: "store", col: 2, row: 0, title: "文件存储", status: "unchanged", desc: "保存生成的文件" }
+  ],
+  edges: [
+    { from: "page", to: "api",   label: "导出请求" },
+    { from: "api",  to: "svc",   label: "查询订单" },
+    { from: "api",  to: "store", label: "写 CSV" }
+  ]
+};
+// ===== 数据结束 =====
+
+const STATUS = {
+  added: { label: "新增", className: "added" },
+  changed: { label: "修改", className: "changed" },
+  unchanged: { label: "不变", className: "unchanged" }
+};
+const NS = "http://www.w3.org/2000/svg";
+const statusOf = s => STATUS[s] || STATUS.unchanged;
+const el = (tag, attrs = {}, parent) => {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+};
+const center = r => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
+
+function render() {
+  document.title = DIAGRAM.title || "架构图";
+  document.getElementById("title").textContent = DIAGRAM.title || "架构图";
+  const subtitle = document.getElementById("subtitle");
+  if (DIAGRAM.subtitle) subtitle.textContent = DIAGRAM.subtitle; else subtitle.remove();
+
+  const nodes = DIAGRAM.nodes || [];
+  const cols = Math.max(DIAGRAM.columns?.length || 0, ...nodes.map(n => (n.col ?? 0) + 1), 1);
+  const canvas = document.getElementById("canvas");
+  canvas.style.setProperty("--cols", cols);
+
+  const heads = document.getElementById("colHeads");
+  heads.innerHTML = "";
+  for (let i = 0; i < cols; i++) {
+    const head = document.createElement("div");
+    head.className = "col-head";
+    const label = DIAGRAM.columns?.[i];
+    if (label) {
+      const span = document.createElement("span");
+      span.textContent = label;
+      head.appendChild(span);
+    }
+    heads.appendChild(head);
+  }
+  if (!DIAGRAM.columns?.length) heads.remove();
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  const idNodes = new Map();
+  const warnings = [];
+  const cells = new Map();
+  const ids = new Set();
+
+  if (!nodes.length) warnings.push("没有节点：请在 DIAGRAM.nodes 里填写模块。");
+
+  for (const n of nodes) {
+    if (!n.id) { warnings.push("有节点缺少 id，已跳过。"); continue; }
+    if (ids.has(n.id)) warnings.push(`节点 id “${n.id}” 重复。`);
+    ids.add(n.id);
+    const key = `${n.col ?? 0},${n.row ?? 0}`;
+    if (cells.has(key)) warnings.push(`节点 “${n.title || n.id}” 和 “${cells.get(key)}” 放在同一个格子（col ${n.col ?? 0} / row ${n.row ?? 0}），它们会重叠。`);
+    else cells.set(key, n.title || n.id);
+
+    const st = statusOf(n.status);
+    const wrap = document.createElement("div");
+    wrap.className = "node";
+    wrap.style.gridColumn = String((n.col ?? 0) + 1);
+    wrap.style.gridRow = String((n.row ?? 0) + 1);
+    const card = document.createElement("div");
+    card.className = `card ${st.className}`;
+    card.dataset.id = n.id;
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="node-title"></div>
+        <span class="tag ${st.className}">${st.label}</span>
+      </div>
+      <div class="node-desc"></div>`;
+    card.querySelector(".node-title").textContent = n.title || n.id;
+    card.querySelector(".node-desc").textContent = n.desc || "";
+    if (!n.desc) card.querySelector(".node-desc").remove();
+    wrap.appendChild(card);
+    grid.appendChild(wrap);
+    idNodes.set(n.id, card);
+  }
+
+  for (const edge of (DIAGRAM.edges || [])) {
+    if (!idNodes.has(edge.from) || !idNodes.has(edge.to)) {
+      warnings.push(`箭头 “${edge.label || edge.from + " → " + edge.to}” 引用了不存在的节点 id。`);
+    }
+  }
+  if (warnings.length) {
+    const warn = document.getElementById("warn");
+    warn.hidden = false;
+    warn.textContent = "模板检查发现问题：" + warnings.join(" ");
+  }
+
+  requestAnimationFrame(() => drawEdges(idNodes));
+  window.addEventListener("resize", () => drawEdges(idNodes), { passive: true });
+  if (document.fonts?.ready) document.fonts.ready.then(() => drawEdges(idNodes));
+}
+
+function anchor(from, to) {
+  const a = center(from), b = center(to);
+  const dx = b.x - a.x, dy = b.y - a.y;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    return {
+      start: { x: dx >= 0 ? from.x + from.width : from.x, y: a.y },
+      end: { x: dx >= 0 ? to.x : to.x + to.width, y: b.y },
+      horizontal: true
+    };
+  }
+  return {
+    start: { x: a.x, y: dy >= 0 ? from.y + from.height : from.y },
+    end: { x: b.x, y: dy >= 0 ? to.y : to.y + to.height },
+    horizontal: false
+  };
+}
+
+function drawEdges(idNodes) {
+  const svg = document.getElementById("edges");
+  const canvas = document.getElementById("canvas");
+  const cr = canvas.getBoundingClientRect();
+  const ox = cr.left + canvas.clientLeft;
+  const oy = cr.top + canvas.clientTop;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.innerHTML = `
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#6e7781"/>
+      </marker>
+    </defs>`;
+
+  for (const edge of (DIAGRAM.edges || [])) {
+    const from = idNodes.get(edge.from), to = idNodes.get(edge.to);
+    if (!from || !to) continue;
+    const fr = from.getBoundingClientRect(), tr = to.getBoundingClientRect();
+    const rel = r => ({ x: r.left - ox, y: r.top - oy, width: r.width, height: r.height });
+
+    if (edge.from === edge.to) {
+      const r = rel(fr), c = center(r);
+      const x = r.x + r.width, y = c.y;
+      const d = `M ${x} ${y} C ${x + 42} ${y}, ${x + 42} ${y + 34}, ${x} ${y + 34}`;
+      el("path", { d, fill: "none", stroke: "#6e7781", "stroke-width": 1.6, "marker-end": "url(#arrow)" }, svg);
+      continue;
+    }
+
+    const { start, end, horizontal } = anchor(rel(fr), rel(tr));
+    const dx = end.x - start.x, dy = end.y - start.y;
+    const c1 = horizontal ? { x: start.x + dx * 0.45, y: start.y } : { x: start.x, y: start.y + dy * 0.45 };
+    const c2 = horizontal ? { x: end.x - dx * 0.45, y: end.y } : { x: end.x, y: end.y - dy * 0.45 };
+    const d = `M ${start.x} ${start.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${end.x} ${end.y}`;
+    el("path", { d, fill: "none", stroke: "#6e7781", "stroke-width": 1.6, "marker-end": "url(#arrow)" }, svg);
+
+    if (edge.label) {
+      const mx = (start.x + 3 * c1.x + 3 * c2.x + end.x) / 8;
+      const my = (start.y + 3 * c1.y + 3 * c2.y + end.y) / 8;
+      const text = el("text", {
+        x: horizontal ? mx : mx + 8,
+        y: horizontal ? my - 9 : my,
+        "text-anchor": horizontal ? "middle" : "start",
+        "dominant-baseline": "middle",
+        "font-size": 11, fill: "#3c4043", "paint-order": "stroke",
+        stroke: "#ffffff", "stroke-width": 5, "stroke-linejoin": "round"
+      }, svg);
+      text.textContent = edge.label;
+    }
+  }
+}
+
+render();
+</script>
+</body>
+</html>
