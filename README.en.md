@@ -17,6 +17,12 @@ It is an [Agent Skill](https://agentskills.io): a `SKILL.md`, templates under `r
 /plugin install dev-crew@dev-crew
 ```
 
+**DeepSeek Harness (DSH)**
+
+```bash
+git clone --depth 1 https://github.com/yaodongen/dev-crew ~/.dsh/skills/dev-crew
+```
+
 **Claude Code / other agents, via the [skills CLI](https://github.com/vercel-labs/skills):**
 
 ```bash
@@ -25,9 +31,14 @@ npx skills add yaodongen/dev-crew --global --agent codex
 npx skills add yaodongen/dev-crew --global --agent '*'
 ```
 
-Manual install: `git clone https://github.com/yaodongen/dev-crew ~/.claude/skills/dev-crew`
+Manual install (Claude Code): `git clone --depth 1 https://github.com/yaodongen/dev-crew ~/.claude/skills/dev-crew`
 
 ## Use
+```
+/dev-crew add CSV export to the orders page
+```
+
+Naming it in plain language works too, in DSH and in other agents:
 
 ```
 Use dev-crew for this task: add CSV export to the orders page

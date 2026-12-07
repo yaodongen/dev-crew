@@ -17,6 +17,12 @@ dev-crew 用一个虚拟 manager + 多个虚拟程序员 subagent，把需求从
 /plugin install dev-crew@dev-crew
 ```
 
+**DeepSeek Harness（DSH）**
+
+```bash
+git clone --depth 1 https://github.com/yaodongen/dev-crew ~/.dsh/skills/dev-crew
+```
+
 **Claude Code / 其他 agent，通过 [skills CLI](https://github.com/vercel-labs/skills)：**
 
 ```bash
@@ -25,9 +31,14 @@ npx skills add yaodongen/dev-crew --global --agent codex
 npx skills add yaodongen/dev-crew --global --agent '*'
 ```
 
-手动安装：`git clone https://github.com/yaodongen/dev-crew ~/.claude/skills/dev-crew`
+手动安装（Claude Code）：`git clone --depth 1 https://github.com/yaodongen/dev-crew ~/.claude/skills/dev-crew`
 
 ## 使用
+```
+/dev-crew 订单页增加导出 CSV
+```
+
+不想打 `/` 的话，直接用自然语言点名它也行（DSH 和其他 agent 都认）：
 
 ```
 用 dev-crew 做这个需求：订单页增加导出 CSV
