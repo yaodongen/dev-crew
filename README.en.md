@@ -4,7 +4,7 @@
 
 Background and the thinking behind this skill (in Chinese): [Why AI made programming more tiring, and what I did about it](./为什么AI让编程更累了？我的思考和解决办法.md)
 
-dev-crew uses one virtual manager and several virtual programmer subagents to take a task from restatement through design, approval, implementation, review, test, and acceptance. Major questions are asked once before any code changes; minor ones are decided and logged; design and code each get an independent review; every step is written to disk. It targets four problems: interruptions, review blind spots, skipped steps or out-of-scope changes, and tests without evidence.
+dev-crew uses one virtual manager and several virtual programmer subagents to take a task from restatement through research, design, approval, implementation, review, test, and acceptance. Major questions are asked once before any code changes; minor ones are decided and logged; design and code each get an independent review; every step is written to disk. It targets four problems: interruptions, review blind spots, skipped steps or out-of-scope changes, and tests without evidence.
 
 It is an [Agent Skill](https://agentskills.io): a `SKILL.md`, templates under `references/`, and three self-contained HTML architecture-diagram templates. No external dependencies.
 
@@ -56,26 +56,27 @@ The manager starts with a few lines explaining the flow, then replies in your la
 
 ```mermaid
 flowchart LR
-    S1{{1 Restate}} --> S2[2 Clarify] --> S3[3 Design] --> S4[4 Design review]
+    S1{{1 Restate}} --> S2[2 Clarify] --> S3[3 Research/Design] --> S4[4 Design review]
     S4 --> S5{{5 Your approval}} --> S6[6 Implement] --> S7[7 Code review] --> S8[8 Test]
     S8 --> S9{{9 Change summary}} --> S10{{10 Your acceptance}}
 ```
 
-1–2 restate/clarify → 3–4 design/design review → 5 your approval → 6–9 implement/code review/test/summarize → 10 your acceptance. Steps 1 and 2 matter most; if a later step finds a problem, the workflow goes back.
+1–2 restate/clarify → 3–4 research/design/design review → 5 your approval → 6–9 implement/code review/test/summarize → 10 your acceptance. Steps 1 and 2 matter most; for a new feature, step 3 starts by checking for existing approaches in the repo and in the wild; if a later step finds a problem, the workflow goes back.
 
 Where the code changes: the manager proposes a branch that follows your project's convention; if the current directory has uncommitted changes, it creates a separate worktree, otherwise it asks you.
 
 ## Key points
 
 - **Minor choices are logged.** Choices that are easy to change later go into `minor-decisions.md` with options A/B/C, the chosen option, and the reason. At approval you can say "change item 2 to B". Major questions are asked once.
+- **New features start with research.** Step 3 opens by checking for existing approaches in the repo and in the wild; findings go into `research.md` and the design. The manager decides whether a light or full pass is needed, without interrupting you. New production dependencies or copied external code are raised as major questions for you.
 - **You approve `design-approval.md`.** It is a readable version of `design.md`; A checks the two for consistency, and their hashes are recorded at approval. Implementation follows `design.md`. No code is touched before approval.
 - **Module owners design first.** When three or more modules are involved, or an interface changes, each module owner designs its part from the requirements first, then A assembles the overall design and may adjust the module designs. Non-overlapping parts can be implemented in parallel.
 
 ## What it leaves behind
 
-Process files live under `.dev-crew/<task>/`: requirements, design, `minor-decisions.md`, `design-approval.md`, architecture diagrams, reviews, the test report, the change summary, and `status.md`. An interrupted session resumes from `status.md`.
+Process files live under `.dev-crew/<task>/`: requirements, research, design, `minor-decisions.md`, `design-approval.md`, architecture diagrams, reviews, the test report, the change summary, and `status.md`. An interrupted session resumes from `status.md`.
 
-dev-crew never commits, merges, or cleans up on its own. It needs a git repository and subagent support, and uses more tokens than asking an agent to "just do it". Architecture diagrams use offline HTML templates; simplify or split one if it does not fit.
+dev-crew never commits, merges, or cleans up on its own. It needs a git repository and subagent support, and uses more tokens than asking an agent to "just do it". The research step uses web search when available and falls back to the repository alone. Architecture diagrams use offline HTML templates; simplify or split one if it does not fit.
 
 ## More
 
