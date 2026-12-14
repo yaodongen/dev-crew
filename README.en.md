@@ -33,6 +33,41 @@ npx skills add yaodongen/dev-crew --global --agent '*'
 
 Manual install (Claude Code): `git clone --depth 1 https://github.com/yaodongen/dev-crew ~/.claude/skills/dev-crew`
 
+## Update
+
+The version lives in `.claude-plugin/plugin.json` under your install directory; for clone-based installs, `git -C <install dir> log -1 --oneline` shows which commit you have. Pick the method that matches how you installed it:
+
+**Claude Code plugin.** With auto-update on, it updates itself; to update by hand use `/plugin` → Installed → **Update now**, or from a shell:
+
+```bash
+claude plugin update dev-crew@dev-crew
+```
+
+Run `/reload-plugins` to apply it in the current session, or it loads at the next start. To refresh the marketplace listing without updating plugins: `claude plugin marketplace update dev-crew`.
+
+**DSH.** The install directory is a git clone, so just pull:
+
+```bash
+git -C ~/.dsh/skills/dev-crew pull --ff-only
+```
+
+DSH watches the skill directory and re-reads a skill when it loads; for metadata changes such as the description, a new session is the safest bet.
+
+**skills CLI.**
+
+```bash
+npx skills check              # list available updates
+npx skills update dev-crew    # update this skill; no argument updates everything installed
+```
+
+**Manual clone.**
+
+```bash
+git -C ~/.claude/skills/dev-crew pull --ff-only
+```
+
+Claude Code only treats a plugin as a new version when `version` in `plugin.json` changes, so bump it when behavior changes and users should get the new version; documentation-only changes don't need a bump. If the version did not move after updating, make sure the marketplace listing was refreshed first.
+
 ## Use
 ```
 /dev-crew add CSV export to the orders page

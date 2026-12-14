@@ -33,6 +33,41 @@ npx skills add yaodongen/dev-crew --global --agent '*'
 
 手动安装（Claude Code）：`git clone --depth 1 https://github.com/yaodongen/dev-crew ~/.claude/skills/dev-crew`
 
+## 更新
+
+版本号在安装目录的 `.claude-plugin/plugin.json` 里；用 clone 方式装的，`git -C <安装目录> log -1 --oneline` 能看出装到哪个提交。按你的安装方式选一种：
+
+**Claude Code plugin。** 开着自动更新时它会自己升级；手动更新用 `/plugin` → Installed → **Update now**，或者在 shell 里：
+
+```bash
+claude plugin update dev-crew@dev-crew
+```
+
+要在当前会话立刻生效就执行 `/reload-plugins`，否则下次启动时自动加载。只想刷新 marketplace 列表、不升级插件：`claude plugin marketplace update dev-crew`。
+
+**DSH。** 安装目录是一个 git clone，直接拉：
+
+```bash
+git -C ~/.dsh/skills/dev-crew pull --ff-only
+```
+
+DSH 会监听技能目录，下次加载技能时读的就是新内容；描述这类元数据变了的话，开个新会话最稳。
+
+**skills CLI。**
+
+```bash
+npx skills check              # 看有没有更新
+npx skills update dev-crew    # 更新这个技能；不带参数则更新已装的全部
+```
+
+**手动 clone。**
+
+```bash
+git -C ~/.claude/skills/dev-crew pull --ff-only
+```
+
+Claude Code 只在 `plugin.json` 的 `version` 变化时才把插件当成新版本，所以有行为变化、需要让用户拿到新版时才升这个号；只改文档不用升。更新后版本没变，先确认 marketplace 的列表刷新过。
+
 ## 使用
 ```
 /dev-crew 订单页增加导出 CSV
